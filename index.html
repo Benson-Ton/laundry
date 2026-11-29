@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1631b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Laundry Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,22 +18,43 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .wrap{max-width:760px;margin:0 auto}
 h1{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;font-size:22px;font-weight:700}
 button{font-family:inherit}
+a{color:inherit}
 input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
 input:focus,button:focus-visible{outline:2px solid var(--busy);outline-offset:2px}
 
 /* status band */
 .status{background:var(--panel);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + clamp(18px,3vw,32px))}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .me{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--pink)}
-.me input{width:160px;background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.me input{width:150px;background:#ffffff1a;border-color:#ffffff40;color:#fff}
 .me input::placeholder{color:#ffffffa0}
+.pill{min-height:44px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:99px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.pill[aria-expanded=true]{background:#fff;color:var(--panel)}
+.pill .on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8891b5;margin-right:6px;vertical-align:1px}
+.pill.isOn .on{background:var(--free)}
+.alerts{margin-top:16px;background:#ffffff12;border:1px solid #ffffff30;border-radius:14px;padding:16px;font-size:15px}
+.alerts p{margin:0 0 10px}
+.alerts ol{margin:0 0 12px;padding-left:20px}
+.alerts li{margin-bottom:10px}
+.alerts small{color:var(--pink);font-size:13px}
+.alerts input{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.arow input{flex:1 1 200px;width:auto}
+.wbtn{min-height:44px;border:0;border-radius:10px;padding:0 14px;font:700 14px Inter,sans-serif;cursor:pointer;background:#fff;color:var(--panel);white-space:nowrap}
+.wbtn.alt{background:transparent;color:#fff;border:1px solid #ffffff60}
+.amsg{font-size:14px;margin-top:8px;color:#fff}
+.amsg:empty{display:none}
 .dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:center;margin-top:22px}
 .lamp{width:clamp(64px,10vw,96px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff88 0 12%,transparent 13%),var(--lc,#8891b5);box-shadow:0 0 0 8px #ffffff1a,0 0 0 16px #ffffff0d,0 0 36px var(--lc,transparent)}
 .big{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.02;letter-spacing:-.02em;overflow-wrap:anywhere}
 .sub{font-size:16px;color:var(--pink);margin-top:6px}
-.donebtn{margin-top:18px;width:100%;min-height:52px;border:0;border-radius:12px;background:#fff;color:var(--panel);font:800 18px Archivo,Inter,sans-serif;cursor:pointer}
-.donebtn:disabled{opacity:.6}
-.donehint{font-size:13px;color:var(--pink);margin-top:6px}
+.sactions{display:grid;gap:8px;margin-top:18px}
+.donebtn{width:100%;min-height:52px;border:0;border-radius:12px;background:#fff;color:var(--panel);font:800 18px Archivo,Inter,sans-serif;cursor:pointer}
+.watchbtn{width:100%;min-height:48px;border:1px solid #ffffff60;border-radius:12px;background:transparent;color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
+.watchbtn.on{background:#ffffff1f;border-color:var(--free)}
+.donebtn:disabled,.watchbtn:disabled{opacity:.6}
+.donehint{font-size:13px;color:var(--pink)}
 
 /* day tabs */
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -90,8 +112,12 @@ input:focus,button:focus-visible{outline:2px solid var(--busy);outline-offset:2p
   <div class="wrap">
     <div class="top">
       <h1>Laundry room</h1>
-      <div class="me"><label for="who">Your name</label><input id="who" list="names" autocomplete="name" placeholder="e.g. Sam" maxlength="30"><datalist id="names"></datalist></div>
+      <div class="tools">
+        <div class="me"><label for="who">Your name</label><input id="who" list="names" autocomplete="name" placeholder="e.g. Sam" maxlength="30"><datalist id="names"></datalist></div>
+        <button class="pill" id="alertsBtn" type="button" aria-expanded="false" aria-controls="alerts"><span class="on"></span><span id="alertsLbl">Alerts off</span></button>
+      </div>
     </div>
+    <div class="alerts" id="alerts" hidden></div>
     <div class="dial">
       <div class="lamp"></div>
       <div>
@@ -99,9 +125,10 @@ input:focus,button:focus-visible{outline:2px solid var(--busy);outline-offset:2p
         <div class="sub" id="sub">Loading the schedule</div>
       </div>
     </div>
-    <div id="donebox" hidden>
-      <button class="donebtn" id="doneBtn" type="button">Done, it's free</button>
-      <div class="donehint">Anyone can tap this once the load is finished and taken out.</div>
+    <div class="sactions" id="sactions" hidden>
+      <button class="donebtn" id="doneBtn" type="button" hidden>Done, it's free</button>
+      <button class="watchbtn" id="watchBtn" type="button" hidden>Notify me when it's free</button>
+      <div class="donehint" id="doneHint" hidden>Anyone can tap Done once the load is finished and taken out.</div>
     </div>
   </div>
 </section>
@@ -122,7 +149,7 @@ const API='https://script.google.com/macros/s/AKfycbwtd3K02zxUb9fIPIaDzLmBxeXdOn
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MIN=60000,DAY=864e5;
+const MIN=60000,DAY=864e5,REMIND=10*MIN;
 const COLORS=['#e5484d','#1f9d55','#8e4ec6','#f76b15','#0090ff','#d6409f'];
 const colorOf=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
 const fmtT=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
@@ -130,7 +157,8 @@ const dayStart=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+
 const dayIndex=ms=>{for(let i=-1;i<8;i++){if(ms>=dayStart(i)&&ms<dayStart(i+1))return i}return 99};
 const dayName=(i,short)=>i===0?'Today':i===1?'Tomorrow':new Date(dayStart(i)).toLocaleDateString([],{weekday:short?'short':'long'});
 const same=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const getJSON=(k,d)=>{try{return JSON.parse(store.get(k))||d}catch(e){return d}};
 const hrs=m=>'~'+(m%60?(m/60).toFixed(1):m/60)+'h';
 const ceilQ=ms=>Math.ceil(ms/(15*MIN))*15*MIN;
 
@@ -145,18 +173,126 @@ async function api(action,body){
 }
 
 // ---- state ----
-let S={items:[],loads:{wash:{label:'Wash',minutes:60},washdry:{label:'Wash + dry',minutes:120},big:{label:'Big load',minutes:180}},limits:{daysAhead:3,maxReservations:2,graceMinutes:30}};
+let S={items:[],watchers:[],notify:'none',loads:{wash:{label:'Wash',minutes:60},washdry:{label:'Wash + dry',minutes:120},big:{label:'Big load',minutes:180}},limits:{daysAhead:3,maxReservations:2,graceMinutes:30}};
 let loaded=false,busy=false,sig='',day=0,pendingCancel=null;
-let comp=null; // open composer: {key, gapStart, gapEnd, isNow, when:'now'|'later', load, time:'HH:MM', note, confirmFor, msg, kind}
+let comp=null; // open composer: {key, isNow, when:'now'|'later', load, time:'HH:MM', note, confirmFor, msg, msgKind}
 
 const me=()=>$('who').value.trim();
 $('who').value=store.get('laundry-name')||'';
-$('who').addEventListener('change',()=>{store.set('laundry-name',me());renderSched()});
+$('who').addEventListener('change',()=>{store.set('laundry-name',me());render()});
 
 const label=k=>(S.loads[k]&&S.loads[k].label)||'Load';
 const minutesOf=k=>(S.loads[k]&&S.loads[k].minutes)||120;
 const activeUse=now=>S.items.find(x=>x.kind==='use'&&!x.done&&now<x.end+S.limits.graceMinutes*MIN);
 const plans=now=>S.items.filter(x=>x.kind==='plan'&&x.end>now);
+
+// ---- alerts ----
+// A = this device's alert settings: {on, contact}. Mode comes from the server: 'ntfy', 'email' or 'none' (browser only).
+let A=getJSON('laundry-alerts',{on:false,contact:''});
+let audio=null,swReg=null,alertsOpen=false,amsg='';
+const mode=()=>S.notify==='ntfy'||S.notify==='email'?S.notify:'browser';
+const saveA=()=>store.set('laundry-alerts',JSON.stringify(A));
+const alertsOn=()=>!!(A.on&&(mode()==='browser'||A.contact));
+const contact=()=>mode()!=='browser'&&alertsOn()?A.contact:'';
+function newChannel(){const a=new Uint8Array(8);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256)}).getRandomValues(a);return 'laundry-'+Array.from(a,b=>(b%36).toString(36)).join('')}
+function localWatch(){return store.get('laundry-watch')==='1'}
+function amWatching(){return mode()==='browser'?localWatch():S.watchers.some(w=>same(w.who,me()))}
+
+function beep(){
+  try{
+    if(!audio)return;
+    const t=audio.currentTime;
+    [0,0.3].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.3,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.25);o.connect(g);g.connect(audio.destination);o.start(t+d);o.stop(t+d+0.26)});
+  }catch(e){}
+}
+async function registerSW(){
+  try{if('serviceWorker' in navigator&&!swReg)swReg=await navigator.serviceWorker.register('sw.js')}catch(e){}
+}
+async function fire(title,body){
+  flash(body);beep();
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  try{
+    if(window.Notification&&Notification.permission==='granted'){
+      if(swReg)await swReg.showNotification(title,{body:body,tag:title});
+      else new Notification(title,{body:body});
+    }
+  }catch(e){}
+}
+// Browser-only mode: the page itself checks for due alerts while it's open.
+function checkLocalAlerts(){
+  if(mode()!=='browser'||!A.on||!loaded)return;
+  const now=Date.now(),name=me(),fired=getJSON('laundry-fired',{});
+  let changed=false;
+  const once=(k,t,b)=>{if(!fired[k]){fired[k]=now;changed=true;fire(t,b)}};
+  if(name){
+    S.items.forEach(x=>{
+      if(!same(x.who,name))return;
+      if(x.kind==='use'&&!x.done&&now>=x.end&&now<x.end+S.limits.graceMinutes*MIN)once('d'+x.id,'Laundry: your load is done','Your '+label(x.load).toLowerCase()+' should be finished. Tap Done once it\'s out.');
+      if(x.kind==='plan'&&now>=x.start-REMIND&&now<x.end)once('r'+x.id,'Laundry: your reservation',x.start>now?'Your reservation starts at '+fmtT(x.start)+'.':'Your reservation is starting now.');
+    });
+  }
+  if(localWatch()){const a=activeUse(now);if(!a||now>=a.end){store.del('laundry-watch');fire('Laundry: machine is free',a?a.who+'\'s load should be done now.':'The laundry machine is free now.');renderStatus()}}
+  if(changed){Object.keys(fired).forEach(k=>{if(now-fired[k]>2*DAY)delete fired[k]});store.set('laundry-fired',JSON.stringify(fired))}
+}
+
+function renderAlertsBtn(){
+  $('alertsBtn').classList.toggle('isOn',alertsOn());
+  $('alertsLbl').textContent=alertsOn()?'Alerts on':'Alerts off';
+  $('alertsBtn').setAttribute('aria-expanded',String(alertsOpen));
+}
+function renderAlerts(){
+  renderAlertsBtn();
+  $('alerts').hidden=!alertsOpen;
+  if(!alertsOpen)return;
+  const m=mode();
+  let h='';
+  if(m==='ntfy'){
+    if(!A.contact){A.contact=newChannel();saveA()}
+    h='<p>Get alerts on your phone with the free <b>ntfy</b> app. No account needed.</p><ol>'+
+      '<li>Install ntfy: <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a> · <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a></li>'+
+      '<li>In the app, tap <b>+</b> and subscribe to this channel:<div class="arow"><input id="chan" value="'+esc(A.contact)+'" maxlength="64" autocapitalize="off" spellcheck="false" aria-label="ntfy channel"><button class="wbtn alt" type="button" data-a="copy">Copy</button></div><small>Using another device too? Paste the same channel there. Keep it private: anyone with the name sees your alerts.</small></li>'+
+      '<li>Then: <button class="wbtn" type="button" data-a="test">Send a test alert</button></li></ol>';
+  }else if(m==='email'){
+    h='<p>Get alerts by email. Your address stays on the server and is never shown on the page.</p><div class="arow"><input id="email" type="email" value="'+esc(A.contact)+'" placeholder="you@example.com" autocomplete="email" aria-label="Email"><button class="wbtn" type="button" data-a="test">Save and test</button></div>';
+  }else{
+    const perm=window.Notification?Notification.permission:'unsupported';
+    h='<p>This page can beep and show a notification, but <b>only while it\'s open</b>. On iPhone, add it to your Home Screen first and open it from there.</p>'+
+      (perm==='denied'?'<p><small>Notifications are blocked in this browser\'s settings. You\'ll still get a sound and a message on the page.</small></p>':'')+
+      (perm==='unsupported'?'<p><small>This browser can\'t show notifications. You\'ll still get a sound and a message on the page.</small></p>':'')+
+      '<div class="arow"><button class="wbtn" type="button" data-a="test">Test alert</button></div>';
+  }
+  h+='<div class="arow"><button class="wbtn '+(A.on?'alt':'')+'" type="button" data-a="toggle">'+(A.on?'Turn alerts off':'Turn alerts on')+'</button><small>You\'ll be alerted when your load is done, '+(REMIND/MIN)+' minutes before your reservations, and when the machine frees up if you ask.</small></div>';
+  h+='<div class="amsg" id="amsg">'+esc(amsg)+'</div>';
+  $('alerts').innerHTML=h;
+}
+async function enableAlerts(){
+  if(mode()==='browser'){
+    try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume()}catch(e){}
+    try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
+    await registerSW();
+    A.on=true;saveA();return true;
+  }
+  if(mode()==='ntfy'){const v=($('chan')&&$('chan').value.trim())||A.contact;if(!/^[A-Za-z0-9_-]{6,64}$/.test(v)){amsg='Channel names use letters, numbers, - and _ (6 to 64 characters).';return false}A.contact=v}
+  if(mode()==='email'){const v=($('email')&&$('email').value.trim())||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){amsg='Enter a valid email address.';return false}A.contact=v}
+  A.on=true;saveA();return true;
+}
+$('alertsBtn').addEventListener('click',()=>{alertsOpen=!alertsOpen;amsg='';renderAlerts()});
+$('alerts').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='copy'){try{await navigator.clipboard.writeText($('chan').value);amsg='Copied.'}catch(err){amsg='Select the channel name and copy it.'}renderAlerts();return}
+  if(a==='toggle'){if(A.on){A.on=false;saveA();amsg='Alerts are off on this device.'}else if(await enableAlerts())amsg='Alerts are on.';renderAlerts();return}
+  if(a==='test'){
+    if(!(await enableAlerts())){renderAlerts();return}
+    if(mode()==='browser'){fire('Laundry: test alert','Alerts are working on this device.');amsg='Test sent. Did you hear it?';renderAlerts();return}
+    amsg='Sending…';renderAlerts();
+    try{await api('test',{contact:A.contact});amsg=mode()==='ntfy'?'Sent. Check the ntfy app.':'Sent. Check your inbox (and spam folder).'}catch(err){amsg=String(err.message||err)}
+    renderAlerts();
+  }
+});
+$('alerts').addEventListener('change',e=>{
+  if(e.target.id==='chan'||e.target.id==='email'){A.contact=e.target.value.trim();saveA();renderAlertsBtn()}
+});
 
 // Build one day's rows: busy blocks and the free gaps between them.
 function dayRows(i){
@@ -184,19 +320,27 @@ function gapText(g){
 // ---- rendering ----
 function renderStatus(){
   if(!loaded)return;
-  const now=Date.now(),a=activeUse(now);
-  $('donebox').hidden=!a;
+  const now=Date.now(),a=activeUse(now),name=me();
+  const cur=!a&&plans(now).find(p=>p.start<=now);
   if(a){
     document.documentElement.style.setProperty('--lc','var(--busy)');
     $('big').textContent='In use by '+a.who;
     $('sub').textContent=now<a.end?label(a.load)+', done around '+fmtT(a.end):'Should be finished. It was expected at '+fmtT(a.end)+'.';
   }else{
     document.documentElement.style.setProperty('--lc','var(--free)');
-    const cur=plans(now).find(p=>p.start<=now);
     const next=plans(now).find(p=>p.start>now);
     if(cur){$('big').textContent='Reserved now';$('sub').textContent=cur.who+' reserved it until '+fmtT(cur.end)+' but hasn\'t started yet.'}
     else{$('big').textContent='Free right now';$('sub').textContent=next?'Next reservation: '+next.who+', '+dayName(dayIndex(next.start)).toLowerCase()+' at '+fmtT(next.start)+'.':'Nothing reserved. First come, first served.'}
   }
+  const showDone=!!a;
+  const blocker=a||cur;
+  const showWatch=!!blocker&&!(name&&same(blocker.who,name));
+  const watching=showWatch&&amWatching();
+  $('doneBtn').hidden=!showDone;$('doneHint').hidden=!showDone;
+  $('watchBtn').hidden=!showWatch;
+  $('watchBtn').classList.toggle('on',watching);
+  $('watchBtn').textContent=watching?'You\'ll get an alert when it\'s free · Undo':'Notify me when it\'s free';
+  $('sactions').hidden=!showDone&&!showWatch;
 }
 
 function renderTabs(){
@@ -253,21 +397,25 @@ function renderSched(){
 
 function render(){renderStatus();renderSched()}
 
+let firstState=true;
 function accept(st){
   if(!st||!Array.isArray(st.items))return;
-  S={items:st.items.map(x=>Object.assign({},x,{who:String(x.who||'Someone'),note:String(x.note||'')})),loads:st.loads||S.loads,limits:st.limits||S.limits};
+  const prevMode=mode();
+  S={items:st.items.map(x=>Object.assign({},x,{who:String(x.who||'Someone'),note:String(x.note||'')})),watchers:Array.isArray(st.watchers)?st.watchers:[],notify:st.notify||'none',loads:st.loads||S.loads,limits:st.limits||S.limits};
   loaded=true;
-  const nsig=JSON.stringify(st.items);
+  if(firstState||mode()!==prevMode){firstState=false;if(mode()==='browser'&&A.on)registerSW();renderAlerts()}
+  const nsig=JSON.stringify([st.items,S.watchers]);
   if(nsig!==sig){sig=nsig;render()}else renderStatus();
+  checkLocalAlerts();
 }
 
-function flash(t,isErr){$('flash').textContent=t;$('flash').className='flash'+(isErr?' err':'');if(t&&!isErr)setTimeout(()=>{if($('flash').textContent===t)$('flash').textContent=''},6000)}
+function flash(t,isErr){$('flash').textContent=t;$('flash').className='flash'+(isErr?' err':'');if(t&&!isErr)setTimeout(()=>{if($('flash').textContent===t)$('flash').textContent=''},8000)}
 
 async function run(action,body,okMsg,onErr){
-  if(busy)return false;busy=true;document.querySelectorAll('.btn,.donebtn').forEach(b=>b.disabled=true);
+  if(busy)return false;busy=true;document.querySelectorAll('.btn,.donebtn,.watchbtn').forEach(b=>b.disabled=true);
   try{const st=await api(action,body);sig='';accept(st);if(okMsg)flash(okMsg);return true}
   catch(e){const m=String(e&&e.message||e);if(onErr)onErr(m);else flash(m,true);refresh();return false}
-  finally{busy=false;document.querySelectorAll('.btn,.donebtn').forEach(b=>b.disabled=false)}
+  finally{busy=false;document.querySelectorAll('.btn,.donebtn,.watchbtn').forEach(b=>b.disabled=false)}
 }
 
 // ---- composer helpers ----
@@ -286,6 +434,7 @@ function startTime(g){
 }
 function currentGap(){return dayRows(day).find(r=>r.type==='gap'&&comp&&r.key===comp.key)}
 function setMsg(t,kind){comp.msg=t;comp.msgKind=kind||'';renderSched()}
+const alertTip=()=>alertsOn()?'':' Turn on Alerts at the top to get notified.';
 
 async function confirmComposer(){
   const g=currentGap();if(!g)return;
@@ -298,14 +447,14 @@ async function confirmComposer(){
   if(g.isNow&&comp.when==='now'){
     const c=plans(now).find(p=>!same(p.who,who)&&p.start<end&&p.end>now);
     if(c&&comp.confirmFor!==c.id){comp.confirmFor=c.id;setMsg('This would run into '+c.who+'\'s reservation at '+fmtT(c.start)+'. Check with them, or start anyway.','warn');return}
-    const ok=await run('start',{who:who,load:comp.load},'Started. Tap Done when you take it out.',m=>setMsg(m,'err'));
+    const ok=await run('start',{who:who,load:comp.load,contact:contact()},'Started. Tap Done when you take it out.'+alertTip(),m=>setMsg(m,'err'));
     if(ok)comp=null,renderSched();
     return;
   }
   if(end<=now){setMsg('That time has already passed.','err');return}
   const clash=S.items.find(x=>x.kind==='plan'&&x.start<end&&x.end>start);
   if(clash){setMsg('A '+label(comp.load).toLowerCase()+' then would overlap '+clash.who+'\'s reservation at '+fmtT(clash.start)+'. Pick an earlier time or a shorter load.','err');return}
-  const ok=await run('reserve',{who:who,load:comp.load,start:start,note:comp.note},'Reserved: '+dayName(dayIndex(start)).toLowerCase()+' at '+fmtT(start)+'.',m=>setMsg(m,'err'));
+  const ok=await run('reserve',{who:who,load:comp.load,start:start,note:comp.note,contact:contact()},'Reserved: '+dayName(dayIndex(start)).toLowerCase()+' at '+fmtT(start)+'.'+alertTip(),m=>setMsg(m,'err'));
   if(ok)comp=null,renderSched();
 }
 
@@ -325,7 +474,7 @@ $('sched').addEventListener('click',e=>{
     return;
   }
   const st=t.closest('[data-start]');
-  if(st){const p=S.items.find(x=>x.id===st.dataset.start);if(p)run('start',{who:me(),load:p.load},'Started. Tap Done when you take it out.');return}
+  if(st){const p=S.items.find(x=>x.id===st.dataset.start);if(p)run('start',{who:me(),load:p.load,contact:contact()},'Started. Tap Done when you take it out.'+alertTip());return}
   const c=t.closest('[data-cancel]');
   if(c){const id=c.dataset.cancel;if(pendingCancel!==id){pendingCancel=id;renderSched();return}pendingCancel=null;run('cancel',{id:id},'Reservation cancelled.')}
 });
@@ -339,9 +488,27 @@ $('sched').addEventListener('change',onField);
 
 $('doneBtn').addEventListener('click',()=>{const a=activeUse(Date.now());if(a)run('finish',{id:a.id},'Thanks. The machine shows free.')});
 
+$('watchBtn').addEventListener('click',async()=>{
+  const who=me();
+  if(!who){flash('Add your name at the top first.',true);$('who').focus();return}
+  store.set('laundry-name',who);
+  const watching=amWatching();
+  if(mode()==='browser'){
+    if(watching){store.del('laundry-watch');renderStatus();return}
+    if(!A.on)await enableAlerts();
+    renderAlertsBtn();
+    store.set('laundry-watch','1');renderStatus();
+    flash('You\'ll get an alert when it\'s free. Keep this page open.');
+    return;
+  }
+  if(watching){run('unwatch',{who:who},'Okay, no alert.');return}
+  if(!alertsOn()){alertsOpen=true;amsg='Set up alerts first, then tap Notify me again.';renderAlerts();$('alerts').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  run('watch',{who:who,contact:contact()},'You\'ll get an alert when it\'s free.');
+});
+
 // ---- refresh ----
 function refresh(){
-  return api('state').then(accept).catch(()=>{if(!loaded){$('big').textContent='Can\'t connect';$('sub').textContent='Check your internet and reload the page.'}});
+  return api('state').then(accept).catch(()=>{if(!loaded){$('big').textContent='Can\'t connect';$('sub').textContent=API.indexOf('PASTE_')>=0?'Setup needed: paste this version\'s /exec link into index.html (the API line).':'Check your internet and reload the page.'}});
 }
 refresh();
 setInterval(()=>{refresh();if(!comp)renderSched()},30000);
