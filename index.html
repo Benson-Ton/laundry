@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1631b8">
+<title>Laundry Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--panel:#1631b8;--pink:#dfe5ff;--ink:#0f1a4a;--mute:#4b5578;--line:#d6dcf3;--field:#f4f6ff;--free:#21c46b;--freebg:#e9f9f0;--freeink:#0c5a2f;--busy:#ffb020;--busybg:#fff4dc;--err:#b3261e;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--panel:#16224f;--pink:#b4c1ff;--ink:#e6eaff;--mute:#a3abcc;--line:#263055;--field:#121a33;--freebg:#0f2a1c;--freeink:#7fe0a8;--busybg:#2e2410;--err:#ff8a80;--warn:#ffc65c}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;font-size:22px;font-weight:700}
+button{font-family:inherit}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input:focus,button:focus-visible{outline:2px solid var(--busy);outline-offset:2px}
+
+/* status band */
+.status{background:var(--panel);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + clamp(18px,3vw,32px))}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+.me{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--pink)}
+.me input{width:160px;background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.me input::placeholder{color:#ffffffa0}
+.dial{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:center;margin-top:22px}
+.lamp{width:clamp(64px,10vw,96px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff88 0 12%,transparent 13%),var(--lc,#8891b5);box-shadow:0 0 0 8px #ffffff1a,0 0 0 16px #ffffff0d,0 0 36px var(--lc,transparent)}
+.big{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.02;letter-spacing:-.02em;overflow-wrap:anywhere}
+.sub{font-size:16px;color:var(--pink);margin-top:6px}
+.donebtn{margin-top:18px;width:100%;min-height:52px;border:0;border-radius:12px;background:#fff;color:var(--panel);font:800 18px Archivo,Inter,sans-serif;cursor:pointer}
+.donebtn:disabled{opacity:.6}
+.donehint{font-size:13px;color:var(--pink);margin-top:6px}
+
+/* day tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tab{min-height:52px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:12px;cursor:pointer;font:600 15px Inter,sans-serif;line-height:1.15;padding:6px 4px}
+.tab small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected=true] small{color:var(--bg);opacity:.8}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 16px}
+.flash{min-height:0;font-size:15px;font-weight:500;border-radius:10px;margin-bottom:12px}
+.flash:not(:empty){padding:10px 14px;background:var(--freebg);color:var(--freeink)}
+.flash.err:not(:empty){background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
+
+/* schedule rows */
+.row{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--bg)}
+.row.gap{border-color:color-mix(in srgb,var(--free) 45%,var(--line));background:var(--freebg)}
+.row.use{border-color:color-mix(in srgb,var(--busy) 60%,var(--line));background:var(--busybg)}
+.rhead{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px}
+.t{font-family:Archivo,Inter,sans-serif;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5.2em}
+.t small{display:block;font:13px Inter,sans-serif;color:var(--mute)}
+.gap .t{color:var(--freeink)}
+.what{font-weight:600;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.what.free{color:var(--freeink)}
+.meta{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:700 15px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.start{background:var(--free);color:#06240f}
+.btn.res{background:var(--panel);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.ghost{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:0 12px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px;white-space:nowrap}
+.tag{font-size:13px;font-weight:600;color:var(--warn);white-space:nowrap}
+
+/* inline composer */
+.comp{border-top:1px solid color-mix(in srgb,var(--free) 35%,var(--line));padding:14px}
+.lbl{font-weight:600;font-size:14px;margin:0 0 6px}
+.lbl.sp{margin-top:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;line-height:1.15;padding:4px}
+.seg button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
+.seg button[aria-pressed=true] small{color:#dfe5ff}
+.cact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px}
+.cact .btn{min-height:50px;font-size:17px}
+.cmsg{font-size:14px;margin-top:10px}
+.cmsg:empty{display:none}
+.cmsg.err{color:var(--err)}
+.cmsg.warn{color:var(--warn)}
+.empty{color:var(--mute);padding:8px 0}
+@media(max-width:420px){.rhead{grid-template-columns:minmax(0,1fr) auto}.rhead .t{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}.rhead .t small{display:inline}}
+</style>
+</head>
+<body>
+
+<section class="band status">
+  <div class="wrap">
+    <div class="top">
+      <h1>Laundry room</h1>
+      <div class="me"><label for="who">Your name</label><input id="who" list="names" autocomplete="name" placeholder="e.g. Sam" maxlength="30"><datalist id="names"></datalist></div>
+    </div>
+    <div class="dial">
+      <div class="lamp"></div>
+      <div>
+        <div class="big" id="big">Checking…</div>
+        <div class="sub" id="sub">Loading the schedule</div>
+      </div>
+    </div>
+    <div id="donebox" hidden>
+      <button class="donebtn" id="doneBtn" type="button">Done, it's free</button>
+      <div class="donehint">Anyone can tap this once the load is finished and taken out.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Day"></div>
+    <p class="hint" id="rules">Tap a free slot to start a load or reserve it.</p>
+    <div class="flash" id="flash" role="status"></div>
+    <div id="sched"><div class="empty">Loading…</div></div>
+  </div>
+</section>
+
+<script>
+(function(){
+// Paste your Apps Script web app link (ends in /exec) here:
+const API='https://script.google.com/macros/s/AKfycbwkBXwxidhkjhhHptsYgYAVgwNgYpUUgOGWbO3ZejPrwXQMQra0rtGlgHWKc8HxRWLH/exec';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN=60000,DAY=864e5;
+const COLORS=['#e5484d','#1f9d55','#8e4ec6','#f76b15','#0090ff','#d6409f'];
+const colorOf=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
+const fmtT=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const dayStart=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d.getTime()};
+const dayIndex=ms=>{for(let i=-1;i<8;i++){if(ms>=dayStart(i)&&ms<dayStart(i+1))return i}return 99};
+const dayName=(i,short)=>i===0?'Today':i===1?'Tomorrow':new Date(dayStart(i)).toLocaleDateString([],{weekday:short?'short':'long'});
+const same=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const hrs=m=>'~'+(m%60?(m/60).toFixed(1):m/60)+'h';
+const ceilQ=ms=>Math.ceil(ms/(15*MIN))*15*MIN;
+
+// ---- data service ----
+async function api(action,body){
+  let r;
+  if(action==='state')r=await fetch(API+'?action=state',{cache:'no-store'});
+  else r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},body))});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'Something went wrong.');
+  return j.state;
+}
+
+// ---- state ----
+let S={items:[],loads:{wash:{label:'Wash',minutes:60},washdry:{label:'Wash + dry',minutes:120},big:{label:'Big load',minutes:180}},limits:{daysAhead:3,maxReservations:2,graceMinutes:30}};
+let loaded=false,busy=false,sig='',day=0,pendingCancel=null;
+let comp=null; // open composer: {key, gapStart, gapEnd, isNow, when:'now'|'later', load, time:'HH:MM', note, confirmFor, msg, kind}
+
+const me=()=>$('who').value.trim();
+$('who').value=store.get('laundry-name')||'';
+$('who').addEventListener('change',()=>{store.set('laundry-name',me());renderSched()});
+
+const label=k=>(S.loads[k]&&S.loads[k].label)||'Load';
+const minutesOf=k=>(S.loads[k]&&S.loads[k].minutes)||120;
+const activeUse=now=>S.items.find(x=>x.kind==='use'&&!x.done&&now<x.end+S.limits.graceMinutes*MIN);
+const plans=now=>S.items.filter(x=>x.kind==='plan'&&x.end>now);
+
+// Build one day's rows: busy blocks and the free gaps between them.
+function dayRows(i){
+  const now=Date.now(),d0=dayStart(i),d1=dayStart(i+1),from=i===0?now:d0;
+  const busy=[];
+  const a=activeUse(now);
+  if(a)busy.push({type:'use',item:a,start:a.start,end:Math.max(a.end,now+MIN)});
+  plans(now).forEach(p=>busy.push({type:'plan',item:p,start:p.start,end:p.end}));
+  const inDay=busy.filter(b=>b.end>from&&b.start<d1).sort((x,y)=>x.start-y.start);
+  const out=[];let cur=from;
+  inDay.forEach(b=>{if(b.start-cur>=15*MIN)out.push({type:'gap',start:cur,end:b.start});out.push(b);cur=Math.max(cur,b.end)});
+  if(d1-cur>=15*MIN)out.push({type:'gap',start:cur,end:d1});
+  out.forEach(r=>{if(r.type==='gap'){r.isNow=i===0&&r.start<=now+1000&&!a;r.key=r.isNow?'now':String(r.start);r.dayStart=d0;r.dayEnd=d1}});
+  return out;
+}
+
+function gapText(g){
+  if(g.isNow)return g.end>=g.dayEnd?'Free now, rest of the day':'Free now until '+fmtT(g.end);
+  if(g.start<=g.dayStart&&g.end>=g.dayEnd)return 'Free all day';
+  if(g.start<=g.dayStart)return 'Free until '+fmtT(g.end);
+  if(g.end>=g.dayEnd)return 'Free from '+fmtT(g.start);
+  return 'Free '+fmtT(g.start)+' to '+fmtT(g.end);
+}
+
+// ---- rendering ----
+function renderStatus(){
+  if(!loaded)return;
+  const now=Date.now(),a=activeUse(now);
+  $('donebox').hidden=!a;
+  if(a){
+    document.documentElement.style.setProperty('--lc','var(--busy)');
+    $('big').textContent='In use by '+a.who;
+    $('sub').textContent=now<a.end?label(a.load)+', done around '+fmtT(a.end):'Should be finished. It was expected at '+fmtT(a.end)+'.';
+  }else{
+    document.documentElement.style.setProperty('--lc','var(--free)');
+    const cur=plans(now).find(p=>p.start<=now);
+    const next=plans(now).find(p=>p.start>now);
+    if(cur){$('big').textContent='Reserved now';$('sub').textContent=cur.who+' reserved it until '+fmtT(cur.end)+' but hasn\'t started yet.'}
+    else{$('big').textContent='Free right now';$('sub').textContent=next?'Next reservation: '+next.who+', '+dayName(dayIndex(next.start)).toLowerCase()+' at '+fmtT(next.start)+'.':'Nothing reserved. First come, first served.'}
+  }
+}
+
+function renderTabs(){
+  const now=Date.now();
+  $('tabs').innerHTML=Array.from({length:S.limits.daysAhead+1},(_,i)=>{
+    const n=plans(now).filter(p=>dayIndex(p.start)===i).length;
+    const sub=n?n+' reserved':new Date(dayStart(i)).toLocaleDateString([],{month:'short',day:'numeric'});
+    return '<button class="tab" role="tab" type="button" data-day="'+i+'" aria-selected="'+(i===day)+'">'+dayName(i,true)+'<small>'+esc(sub)+'</small></button>';
+  }).join('');
+  $('rules').textContent='Tap a free slot to start a load or reserve it. Reserve up to '+S.limits.daysAhead+' days ahead, '+S.limits.maxReservations+' at a time each.';
+}
+
+function loadSeg(sel){
+  return '<div class="seg" data-seg="load">'+Object.keys(S.loads).map(k=>'<button type="button" data-v="'+esc(k)+'" aria-pressed="'+(k===sel)+'">'+esc(S.loads[k].label)+'<small>'+hrs(S.loads[k].minutes)+'</small></button>').join('')+'</div>';
+}
+
+function composerHTML(g){
+  const c=comp,startingNow=g.isNow&&c.when==='now';
+  let h='<div class="comp"><div class="lbl">Load</div>'+loadSeg(c.load);
+  if(g.isNow)h+='<div class="lbl sp">When</div><div class="seg two" data-seg="when"><button type="button" data-v="now" aria-pressed="'+(c.when==='now')+'">Now</button><button type="button" data-v="later" aria-pressed="'+(c.when==='later')+'">Later</button></div>';
+  if(!startingNow){
+    h+='<label class="lbl sp" for="ctime">Start time</label><input id="ctime" type="time" step="900" value="'+esc(c.time)+'">';
+    h+='<label class="lbl sp" for="cnote">Note (optional)</label><input id="cnote" maxlength="60" placeholder="e.g. bedding and towels" value="'+esc(c.note)+'">';
+  }
+  const t=startTime(g);
+  const goLabel=startingNow?(c.confirmFor?'Start anyway':'Start now'):'Reserve '+(t?fmtT(t):'');
+  h+='<div class="cmsg '+(c.msgKind||'')+'">'+esc(c.msg||'')+'</div>';
+  h+='<div class="cact"><button class="btn '+(startingNow?'start':'res')+'" type="button" data-act="go">'+esc(goLabel)+'</button><button class="ghost" type="button" data-act="close">Close</button></div></div>';
+  return h;
+}
+
+function renderSched(){
+  if(!loaded)return;
+  renderTabs();
+  const now=Date.now(),rows=dayRows(day),name=me(),a=activeUse(now);
+  if(comp&&!rows.some(r=>r.type==='gap'&&r.key===comp.key))comp=null;
+  $('sched').innerHTML=rows.map(r=>{
+    if(r.type==='gap'){
+      const open=comp&&comp.key===r.key;
+      return '<div class="row gap" data-gap="'+esc(r.key)+'"><div class="rhead"><div class="t">'+(r.isNow?'Now':fmtT(r.start))+'</div><div class="what free">'+esc(gapText(r))+'</div>'+(open?'':'<button class="btn '+(r.isNow?'start':'res')+'" type="button" data-act="open">'+(r.isNow?'Start a load':'Reserve')+'</button>')+'</div>'+(open?composerHTML(r):'')+'</div>';
+    }
+    const x=r.item,isUse=r.type==='use';
+    let right='';
+    if(isUse)right='<span class="tag">In use</span>';
+    else{
+      const mineNow=name&&same(x.who,name)&&!a&&x.start<=now+15*MIN;
+      right=(mineNow?'<button class="btn start" type="button" data-start="'+esc(x.id)+'">Start now</button> ':'')+'<button class="ghost" type="button" data-cancel="'+esc(x.id)+'">'+(pendingCancel===x.id?'Sure?':'Cancel')+'</button>';
+    }
+    const meta=label(x.load)+(isUse?', done around '+fmtT(x.end):'')+(x.note?' · '+x.note:'');
+    return '<div class="row '+(isUse?'use':'')+'"><div class="rhead"><div class="t">'+esc(fmtT(x.start))+'<small>to '+esc(fmtT(x.end))+'</small></div><div><div class="what"><span class="dot" style="background:'+colorOf(x.who)+'"></span>'+esc(x.who)+(isUse?'':' reserved')+'</div><div class="meta">'+esc(meta)+'</div></div><div>'+right+'</div></div></div>';
+  }).join('')||'<div class="empty">Nothing left today.</div>';
+  $('names').innerHTML=[...new Set(S.items.map(x=>x.who))].slice(0,8).map(n=>'<option value="'+esc(n)+'">').join('');
+}
+
+function render(){renderStatus();renderSched()}
+
+function accept(st){
+  if(!st||!Array.isArray(st.items))return;
+  S={items:st.items.map(x=>Object.assign({},x,{who:String(x.who||'Someone'),note:String(x.note||'')})),loads:st.loads||S.loads,limits:st.limits||S.limits};
+  loaded=true;
+  const nsig=JSON.stringify(st.items);
+  if(nsig!==sig){sig=nsig;render()}else renderStatus();
+}
+
+function flash(t,isErr){$('flash').textContent=t;$('flash').className='flash'+(isErr?' err':'');if(t&&!isErr)setTimeout(()=>{if($('flash').textContent===t)$('flash').textContent=''},6000)}
+
+async function run(action,body,okMsg,onErr){
+  if(busy)return false;busy=true;document.querySelectorAll('.btn,.donebtn').forEach(b=>b.disabled=true);
+  try{const st=await api(action,body);sig='';accept(st);if(okMsg)flash(okMsg);return true}
+  catch(e){const m=String(e&&e.message||e);if(onErr)onErr(m);else flash(m,true);refresh();return false}
+  finally{busy=false;document.querySelectorAll('.btn,.donebtn').forEach(b=>b.disabled=false)}
+}
+
+// ---- composer helpers ----
+function hhmm(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function openComposer(g){
+  const now=Date.now();
+  let t=g.isNow?ceilQ(now+30*MIN):Math.max(g.start,g.dayStart+9*60*MIN);
+  if(t>=g.end)t=g.start;
+  comp={key:g.key,isNow:g.isNow,when:g.isNow?'now':'later',load:'washdry',time:hhmm(ceilQ(t)),note:'',confirmFor:null,msg:'',msgKind:''};
+}
+function startTime(g){
+  if(g.isNow&&comp.when==='now')return Date.now();
+  const p=String(comp.time||'').split(':').map(Number);
+  if(p.length<2||isNaN(p[0]))return null;
+  const d=new Date(g.dayStart);d.setHours(p[0],p[1],0,0);return d.getTime();
+}
+function currentGap(){return dayRows(day).find(r=>r.type==='gap'&&comp&&r.key===comp.key)}
+function setMsg(t,kind){comp.msg=t;comp.msgKind=kind||'';renderSched()}
+
+async function confirmComposer(){
+  const g=currentGap();if(!g)return;
+  const who=me();
+  if(!who){setMsg('Add your name at the top first.','err');$('who').focus();return}
+  store.set('laundry-name',who);
+  const now=Date.now(),start=startTime(g);
+  if(start==null){setMsg('Pick a start time.','err');return}
+  const end=start+minutesOf(comp.load)*MIN;
+  if(g.isNow&&comp.when==='now'){
+    const c=plans(now).find(p=>!same(p.who,who)&&p.start<end&&p.end>now);
+    if(c&&comp.confirmFor!==c.id){comp.confirmFor=c.id;setMsg('This would run into '+c.who+'\'s reservation at '+fmtT(c.start)+'. Check with them, or start anyway.','warn');return}
+    const ok=await run('start',{who:who,load:comp.load},'Started. Tap Done when you take it out.',m=>setMsg(m,'err'));
+    if(ok)comp=null,renderSched();
+    return;
+  }
+  if(end<=now){setMsg('That time has already passed.','err');return}
+  const clash=S.items.find(x=>x.kind==='plan'&&x.start<end&&x.end>start);
+  if(clash){setMsg('A '+label(comp.load).toLowerCase()+' then would overlap '+clash.who+'\'s reservation at '+fmtT(clash.start)+'. Pick an earlier time or a shorter load.','err');return}
+  const ok=await run('reserve',{who:who,load:comp.load,start:start,note:comp.note},'Reserved: '+dayName(dayIndex(start)).toLowerCase()+' at '+fmtT(start)+'.',m=>setMsg(m,'err'));
+  if(ok)comp=null,renderSched();
+}
+
+// ---- events ----
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;day=+b.dataset.day;comp=null;pendingCancel=null;renderSched()});
+
+$('sched').addEventListener('click',e=>{
+  const t=e.target;
+  const segBtn=t.closest('.seg button');
+  if(segBtn&&comp){const seg=segBtn.parentElement.dataset.seg;comp[seg]=segBtn.dataset.v;comp.confirmFor=null;comp.msg='';renderSched();return}
+  const act=t.closest('[data-act]');
+  if(act){
+    const a=act.dataset.act;
+    if(a==='open'){const key=act.closest('[data-gap]').dataset.gap;const g=dayRows(day).find(r=>r.key===key);if(g){openComposer(g);renderSched()}}
+    else if(a==='close'){comp=null;renderSched()}
+    else if(a==='go')confirmComposer();
+    return;
+  }
+  const st=t.closest('[data-start]');
+  if(st){const p=S.items.find(x=>x.id===st.dataset.start);if(p)run('start',{who:me(),load:p.load},'Started. Tap Done when you take it out.');return}
+  const c=t.closest('[data-cancel]');
+  if(c){const id=c.dataset.cancel;if(pendingCancel!==id){pendingCancel=id;renderSched();return}pendingCancel=null;run('cancel',{id:id},'Reservation cancelled.')}
+});
+function onField(e){
+  if(!comp)return;
+  if(e.target.id==='cnote')comp.note=e.target.value;
+  if(e.target.id==='ctime'){comp.time=e.target.value;comp.msg='';const g=currentGap(),t=g&&startTime(g),b=document.querySelector('[data-act=go]');if(b&&t)b.textContent='Reserve '+fmtT(t)}
+}
+$('sched').addEventListener('input',onField);
+$('sched').addEventListener('change',onField);
+
+$('doneBtn').addEventListener('click',()=>{const a=activeUse(Date.now());if(a)run('finish',{id:a.id},'Thanks. The machine shows free.')});
+
+// ---- refresh ----
+function refresh(){
+  return api('state').then(accept).catch(()=>{if(!loaded){$('big').textContent='Can\'t connect';$('sub').textContent='Check your internet and reload the page.'}});
+}
+refresh();
+setInterval(()=>{refresh();if(!comp)renderSched()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+})();
+</script>
+</body>
+</html>
